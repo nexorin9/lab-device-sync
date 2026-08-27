@@ -1,0 +1,44 @@
+{
+  "name": "lab-device-sync-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "检验仪器数据同步系统前端（仪表板 / 通道 / runs / 订阅 / 危急值规则）。",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.40",
+    "@tanstack/react-router": "^1.40",
+    "@tanstack/router-vite-plugin": "^1.40",
+    "clsx": "^2.1",
+    "react": "^18.3",
+    "react-dom": "^18.3"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/jest-dom": "^6.4",
+    "@testing-library/react": "^16.0",
+    "@types/node": "^26.4.0",
+    "@types/react": "^18.3",
+    "@types/react-dom": "^18.3",
+    "@typescript-eslint/eslint-plugin": "^7.18",
+    "@typescript-eslint/parser": "^7.18",
+    "@vitejs/plugin-react": "^4.3",
+    "@vitest/ui": "^1.6",
+    "autoprefixer": "^10.4",
+    "eslint": "^9.8",
+    "eslint-plugin-react-hooks": "^5.0",
+    "eslint-plugin-react-refresh": "^0.4",
+    "jsdom": "^25.0",
+    "postcss": "^8.4",
+    "tailwindcss": "^3.4",
+    "typescript": "^5.5",
+    "vite": "^5.4",
+    "vitest": "^1.6"
+  }
+}

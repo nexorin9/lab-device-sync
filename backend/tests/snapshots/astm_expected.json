@@ -1,0 +1,1142 @@
+{
+  "sample-001.txt": [
+    {
+      "critical_flag": "L",
+      "critical_value": true,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Na",
+      "unit": "mmol/L",
+      "value": "2.5"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Ca",
+      "unit": "mmol/L",
+      "value": "2.32"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "K",
+      "unit": "mmol/L",
+      "value": "4.2"
+    }
+  ],
+  "sample-002.txt": [
+    {
+      "critical_flag": "HH",
+      "critical_value": true,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Na",
+      "unit": "mmol/L",
+      "value": "28.5"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "K",
+      "unit": "mmol/L",
+      "value": "4.2"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Hb",
+      "unit": "g/L",
+      "value": "138"
+    }
+  ],
+  "sample-003.txt": [
+    {
+      "critical_flag": "L",
+      "critical_value": true,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Ca",
+      "unit": "mmol/L",
+      "value": "55"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Hb",
+      "unit": "g/L",
+      "value": "138"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "CR",
+      "unit": "umol/L",
+      "value": "78"
+    }
+  ],
+  "sample-004.txt": [
+    {
+      "critical_flag": "HH",
+      "critical_value": true,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "CR",
+      "unit": "umol/L",
+      "value": "32.5"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "K",
+      "unit": "mmol/L",
+      "value": "4.2"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "ALT",
+      "unit": "U/L",
+      "value": "22"
+    }
+  ],
+  "sample-005.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "HCT",
+      "unit": "%",
+      "value": "42.5"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "ALT",
+      "unit": "U/L",
+      "value": "22"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Hb",
+      "unit": "g/L",
+      "value": "138"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "AST",
+      "unit": "U/L",
+      "value": "19"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "BNP",
+      "unit": "pg/mL",
+      "value": "62"
+    }
+  ],
+  "sample-006.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Na",
+      "unit": "mmol/L",
+      "value": "141"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "PLT",
+      "unit": "10^9/L",
+      "value": "228"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "AST",
+      "unit": "U/L",
+      "value": "19"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Ca",
+      "unit": "mmol/L",
+      "value": "2.32"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "GLU",
+      "unit": "mmol/L",
+      "value": "5.4"
+    }
+  ],
+  "sample-007.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Ca",
+      "unit": "mmol/L",
+      "value": "2.32"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "WBC",
+      "unit": "10^9/L",
+      "value": "6.8"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "BUN",
+      "unit": "mmol/L",
+      "value": "5.1"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "GLU",
+      "unit": "mmol/L",
+      "value": "5.4"
+    }
+  ],
+  "sample-008.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "ALT",
+      "unit": "U/L",
+      "value": "22"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "WBC",
+      "unit": "10^9/L",
+      "value": "6.8"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Na",
+      "unit": "mmol/L",
+      "value": "141"
+    }
+  ],
+  "sample-009.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "ALT",
+      "unit": "U/L",
+      "value": "22"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Ca",
+      "unit": "mmol/L",
+      "value": "2.32"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Na",
+      "unit": "mmol/L",
+      "value": "141"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "TROP-I",
+      "unit": "ng/mL",
+      "value": "0.012"
+    }
+  ],
+  "sample-010.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "K",
+      "unit": "mmol/L",
+      "value": "4.2"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "WBC",
+      "unit": "10^9/L",
+      "value": "6.8"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "PLT",
+      "unit": "10^9/L",
+      "value": "228"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "CR",
+      "unit": "umol/L",
+      "value": "78"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "GLU",
+      "unit": "mmol/L",
+      "value": "5.4"
+    }
+  ],
+  "sample-011.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "BNP",
+      "unit": "pg/mL",
+      "value": "62"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "PLT",
+      "unit": "10^9/L",
+      "value": "228"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "HCT",
+      "unit": "%",
+      "value": "42.5"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "CR",
+      "unit": "umol/L",
+      "value": "78"
+    }
+  ],
+  "sample-012.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "HCT",
+      "unit": "%",
+      "value": "42.5"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "BUN",
+      "unit": "mmol/L",
+      "value": "5.1"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "D-Dimer",
+      "unit": "mg/L FEU",
+      "value": "0.21"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "BNP",
+      "unit": "pg/mL",
+      "value": "62"
+    }
+  ],
+  "sample-013.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "CR",
+      "unit": "umol/L",
+      "value": "78"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "BUN",
+      "unit": "mmol/L",
+      "value": "5.1"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "BNP",
+      "unit": "pg/mL",
+      "value": "62"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "AST",
+      "unit": "U/L",
+      "value": "19"
+    }
+  ],
+  "sample-014.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "PLT",
+      "unit": "10^9/L",
+      "value": "228"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Ca",
+      "unit": "mmol/L",
+      "value": "2.32"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "ALT",
+      "unit": "U/L",
+      "value": "22"
+    }
+  ],
+  "sample-015.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "GLU",
+      "unit": "mmol/L",
+      "value": "5.4"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "HCT",
+      "unit": "%",
+      "value": "42.5"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "ALT",
+      "unit": "U/L",
+      "value": "22"
+    }
+  ],
+  "sample-016.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "D-Dimer",
+      "unit": "mg/L FEU",
+      "value": "0.21"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "PLT",
+      "unit": "10^9/L",
+      "value": "228"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Ca",
+      "unit": "mmol/L",
+      "value": "2.32"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "WBC",
+      "unit": "10^9/L",
+      "value": "6.8"
+    }
+  ],
+  "sample-017.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "TROP-I",
+      "unit": "ng/mL",
+      "value": "0.012"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "AST",
+      "unit": "U/L",
+      "value": "19"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Ca",
+      "unit": "mmol/L",
+      "value": "2.32"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Hb",
+      "unit": "g/L",
+      "value": "138"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "D-Dimer",
+      "unit": "mg/L FEU",
+      "value": "0.21"
+    }
+  ],
+  "sample-018.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Cl",
+      "unit": "mmol/L",
+      "value": "103"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "BUN",
+      "unit": "mmol/L",
+      "value": "5.1"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "PLT",
+      "unit": "10^9/L",
+      "value": "228"
+    }
+  ],
+  "sample-019.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "K",
+      "unit": "mmol/L",
+      "value": "4.2"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "AST",
+      "unit": "U/L",
+      "value": "19"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "HCT",
+      "unit": "%",
+      "value": "42.5"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "D-Dimer",
+      "unit": "mg/L FEU",
+      "value": "0.21"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "TROP-I",
+      "unit": "ng/mL",
+      "value": "0.012"
+    }
+  ],
+  "sample-020.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Ca",
+      "unit": "mmol/L",
+      "value": "2.32"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "D-Dimer",
+      "unit": "mg/L FEU",
+      "value": "0.21"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "BUN",
+      "unit": "mmol/L",
+      "value": "5.1"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "TROP-I",
+      "unit": "ng/mL",
+      "value": "0.012"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "K",
+      "unit": "mmol/L",
+      "value": "4.2"
+    }
+  ],
+  "sample-021.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "TROP-I",
+      "unit": "ng/mL",
+      "value": "0.012"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "ALT",
+      "unit": "U/L",
+      "value": "22"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "WBC",
+      "unit": "10^9/L",
+      "value": "6.8"
+    }
+  ],
+  "sample-022.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "PLT",
+      "unit": "10^9/L",
+      "value": "228"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "GLU",
+      "unit": "mmol/L",
+      "value": "5.4"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "CR",
+      "unit": "umol/L",
+      "value": "78"
+    }
+  ],
+  "sample-023.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Na",
+      "unit": "mmol/L",
+      "value": "141"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "GLU",
+      "unit": "mmol/L",
+      "value": "5.4"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "CR",
+      "unit": "umol/L",
+      "value": "78"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Ca",
+      "unit": "mmol/L",
+      "value": "2.32"
+    }
+  ],
+  "sample-024.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "AST",
+      "unit": "U/L",
+      "value": "19"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "TROP-I",
+      "unit": "ng/mL",
+      "value": "0.012"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "CR",
+      "unit": "umol/L",
+      "value": "78"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Na",
+      "unit": "mmol/L",
+      "value": "141"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Cl",
+      "unit": "mmol/L",
+      "value": "103"
+    }
+  ],
+  "sample-025.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "GLU",
+      "unit": "mmol/L",
+      "value": "5.4"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Cl",
+      "unit": "mmol/L",
+      "value": "103"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "TROP-I",
+      "unit": "ng/mL",
+      "value": "0.012"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Ca",
+      "unit": "mmol/L",
+      "value": "2.32"
+    }
+  ],
+  "sample-026.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "WBC",
+      "unit": "10^9/L",
+      "value": "6.8"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "BUN",
+      "unit": "mmol/L",
+      "value": "5.1"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Cl",
+      "unit": "mmol/L",
+      "value": "103"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "D-Dimer",
+      "unit": "mg/L FEU",
+      "value": "0.21"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "CR",
+      "unit": "umol/L",
+      "value": "78"
+    }
+  ],
+  "sample-027.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "D-Dimer",
+      "unit": "mg/L FEU",
+      "value": "0.21"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "ALT",
+      "unit": "U/L",
+      "value": "22"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Ca",
+      "unit": "mmol/L",
+      "value": "2.32"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "TROP-I",
+      "unit": "ng/mL",
+      "value": "0.012"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Cl",
+      "unit": "mmol/L",
+      "value": "103"
+    }
+  ],
+  "sample-028.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Ca",
+      "unit": "mmol/L",
+      "value": "2.32"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "HCT",
+      "unit": "%",
+      "value": "42.5"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "CR",
+      "unit": "umol/L",
+      "value": "78"
+    }
+  ],
+  "sample-029.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Na",
+      "unit": "mmol/L",
+      "value": "141"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Hb",
+      "unit": "g/L",
+      "value": "138"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "CR",
+      "unit": "umol/L",
+      "value": "78"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "TROP-I",
+      "unit": "ng/mL",
+      "value": "0.012"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "Ca",
+      "unit": "mmol/L",
+      "value": "2.32"
+    }
+  ],
+  "sample-030.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "CR",
+      "unit": "umol/L",
+      "value": "78"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "D-Dimer",
+      "unit": "mg/L FEU",
+      "value": "0.21"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "GLU",
+      "unit": "mmol/L",
+      "value": "5.4"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "BNP",
+      "unit": "pg/mL",
+      "value": "62"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_SPECIMEN>",
+      "test_code": "BUN",
+      "unit": "mmol/L",
+      "value": "5.1"
+    }
+  ]
+}

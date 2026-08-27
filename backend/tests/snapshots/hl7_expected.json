@@ -1,0 +1,822 @@
+{
+  "sample-001.txt": [
+    {
+      "critical_flag": "HH",
+      "critical_value": true,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Direct Bilirubin",
+      "unit": "umol/L",
+      "value": "999.9"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Sodium",
+      "unit": "mmol/L",
+      "value": "141"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "B-type Natriuretic Peptide",
+      "unit": "pg/mL",
+      "value": "62"
+    }
+  ],
+  "sample-002.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Sodium",
+      "unit": "mmol/L",
+      "value": "141"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "pH",
+      "unit": "",
+      "value": "7.40"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Thyrotropin",
+      "unit": "mIU/L",
+      "value": "2.18"
+    }
+  ],
+  "sample-003.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Direct Bilirubin",
+      "unit": "umol/L",
+      "value": "3.8"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Total Bilirubin",
+      "unit": "umol/L",
+      "value": "12.4"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Leukocytes",
+      "unit": "10^9/L",
+      "value": "6.8"
+    }
+  ],
+  "sample-004.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "D-Dimer",
+      "unit": "mg/L FEU",
+      "value": "0.21"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Hemoglobin",
+      "unit": "g/L",
+      "value": "138"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Free Thyroxine",
+      "unit": "pmol/L",
+      "value": "16.5"
+    }
+  ],
+  "sample-005.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "B-type Natriuretic Peptide",
+      "unit": "pg/mL",
+      "value": "62"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Thyrotropin",
+      "unit": "mIU/L",
+      "value": "2.18"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Triglycerides",
+      "unit": "mmol/L",
+      "value": "1.2"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Glucose",
+      "unit": "mmol/L",
+      "value": "5.4"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "LDL Cholesterol",
+      "unit": "mmol/L",
+      "value": "2.6"
+    }
+  ],
+  "sample-006.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Sodium",
+      "unit": "mmol/L",
+      "value": "141"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "HDL Cholesterol",
+      "unit": "mmol/L",
+      "value": "1.5"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "B-type Natriuretic Peptide",
+      "unit": "pg/mL",
+      "value": "62"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Potassium",
+      "unit": "mmol/L",
+      "value": "4.2"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Glucose",
+      "unit": "mmol/L",
+      "value": "5.4"
+    }
+  ],
+  "sample-007.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Leukocytes",
+      "unit": "10^9/L",
+      "value": "6.8"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Free Thyroxine",
+      "unit": "pmol/L",
+      "value": "16.5"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Potassium",
+      "unit": "mmol/L",
+      "value": "4.2"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Sodium",
+      "unit": "mmol/L",
+      "value": "141"
+    }
+  ],
+  "sample-008.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Thyrotropin",
+      "unit": "mIU/L",
+      "value": "2.18"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Free Thyroxine",
+      "unit": "pmol/L",
+      "value": "16.5"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Leukocytes",
+      "unit": "10^9/L",
+      "value": "6.8"
+    }
+  ],
+  "sample-009.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "pH",
+      "unit": "",
+      "value": "7.40"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Thyrotropin",
+      "unit": "mIU/L",
+      "value": "2.18"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "B-type Natriuretic Peptide",
+      "unit": "pg/mL",
+      "value": "62"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Leukocytes",
+      "unit": "10^9/L",
+      "value": "6.8"
+    }
+  ],
+  "sample-010.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Potassium",
+      "unit": "mmol/L",
+      "value": "4.2"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Glycated Hemoglobin",
+      "unit": "%",
+      "value": "5.4"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "HDL Cholesterol",
+      "unit": "mmol/L",
+      "value": "1.5"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Glucose",
+      "unit": "mmol/L",
+      "value": "5.4"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Alanine Aminotransferase",
+      "unit": "U/L",
+      "value": "22"
+    }
+  ],
+  "sample-011.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Total Bilirubin",
+      "unit": "umol/L",
+      "value": "12.4"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "LDL Cholesterol",
+      "unit": "mmol/L",
+      "value": "2.6"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Direct Bilirubin",
+      "unit": "umol/L",
+      "value": "3.8"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Triglycerides",
+      "unit": "mmol/L",
+      "value": "1.2"
+    }
+  ],
+  "sample-012.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "B-type Natriuretic Peptide",
+      "unit": "pg/mL",
+      "value": "62"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Triglycerides",
+      "unit": "mmol/L",
+      "value": "1.2"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Thyrotropin",
+      "unit": "mIU/L",
+      "value": "2.18"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Leukocytes",
+      "unit": "10^9/L",
+      "value": "6.8"
+    }
+  ],
+  "sample-013.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "D-Dimer",
+      "unit": "mg/L FEU",
+      "value": "0.21"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Creatinine",
+      "unit": "umol/L",
+      "value": "78"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Troponin I",
+      "unit": "ng/mL",
+      "value": "0.012"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Leukocytes",
+      "unit": "10^9/L",
+      "value": "6.8"
+    }
+  ],
+  "sample-014.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "pH",
+      "unit": "",
+      "value": "7.40"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Triglycerides",
+      "unit": "mmol/L",
+      "value": "1.2"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Troponin I",
+      "unit": "ng/mL",
+      "value": "0.012"
+    }
+  ],
+  "sample-015.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Glucose",
+      "unit": "mmol/L",
+      "value": "5.4"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Triglycerides",
+      "unit": "mmol/L",
+      "value": "1.2"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Potassium",
+      "unit": "mmol/L",
+      "value": "4.2"
+    }
+  ],
+  "sample-016.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "HDL Cholesterol",
+      "unit": "mmol/L",
+      "value": "1.5"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "pH",
+      "unit": "",
+      "value": "7.40"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "D-Dimer",
+      "unit": "mg/L FEU",
+      "value": "0.21"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Glycated Hemoglobin",
+      "unit": "%",
+      "value": "5.4"
+    }
+  ],
+  "sample-017.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Glycated Hemoglobin",
+      "unit": "%",
+      "value": "5.4"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "D-Dimer",
+      "unit": "mg/L FEU",
+      "value": "0.21"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Thyrotropin",
+      "unit": "mIU/L",
+      "value": "2.18"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Direct Bilirubin",
+      "unit": "umol/L",
+      "value": "3.8"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Creatinine",
+      "unit": "umol/L",
+      "value": "78"
+    }
+  ],
+  "sample-018.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Hemoglobin",
+      "unit": "g/L",
+      "value": "138"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "LDL Cholesterol",
+      "unit": "mmol/L",
+      "value": "2.6"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Cancer Antigen 125",
+      "unit": "U/mL",
+      "value": "12.4"
+    }
+  ],
+  "sample-019.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Potassium",
+      "unit": "mmol/L",
+      "value": "4.2"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Triglycerides",
+      "unit": "mmol/L",
+      "value": "1.2"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Hemoglobin",
+      "unit": "g/L",
+      "value": "138"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Direct Bilirubin",
+      "unit": "umol/L",
+      "value": "3.8"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Alanine Aminotransferase",
+      "unit": "U/L",
+      "value": "22"
+    }
+  ],
+  "sample-020.txt": [
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Leukocytes",
+      "unit": "10^9/L",
+      "value": "6.8"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "B-type Natriuretic Peptide",
+      "unit": "pg/mL",
+      "value": "62"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Hemoglobin",
+      "unit": "g/L",
+      "value": "138"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Cancer Antigen 125",
+      "unit": "U/mL",
+      "value": "12.4"
+    },
+    {
+      "critical_flag": "N",
+      "critical_value": false,
+      "message_type": "ORU^R01",
+      "patient_id": "<EXAMPLE_PATIENT>",
+      "specimen_id": "<EXAMPLE_ORDER>",
+      "test_code": "Creatinine",
+      "unit": "umol/L",
+      "value": "78"
+    }
+  ]
+}

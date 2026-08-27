@@ -1,0 +1,20 @@
+# pytest 测试目录
+后续 task 写入：
+- test_models.py
+- test_state_machine.py
+- test_astm_parser.py
+- test_hl7_parser.py
+- test_sync_engine.py
+- test_coverage.py
+- test_webhook_dispatcher.py
+- test_schemas.py
+- test_repositories.py
+- test_api_*.py
+- test_scheduler.py
+- test_channel_handshake.py
+- test_critical_engine.py
+- test_samples.py
+- test_integration_e2e.py
+- test_golden_state_machine.py
+- test_contract_astm.py
+- test_contract_hl7.py

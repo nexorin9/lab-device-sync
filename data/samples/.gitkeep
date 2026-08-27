@@ -1,0 +1,8 @@
+# 脱敏样例数据
+此目录存放脱敏的 ASTM/HL7 报文样例，用于：
+1. 开发联调（首版 file:// 替身）
+2. 解析器契约测试
+3. 端到端集成测试
+
+样例由 backend/scripts/gen_samples.py 生成（Phase 4 后续 task）。
+所有占位符使用 <EXAMPLE_PATIENT> / <EXAMPLE_LOT> / <EXAMPLE_SPECIMEN> 等显式占位，不含真实标识。
