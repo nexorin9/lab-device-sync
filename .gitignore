@@ -1,55 +1,55 @@
-# Secrets and environment
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Build outputs
+dist/
+build/
+*.tsbuildinfo
+coverage/
+
+# Local data & runtime state
+data/
+logs/
+*.log
+*.pid
+*.seed
+*.pid.lock
+
+# Environment & secrets
 .env
 .env.local
-*.pem
-*.key
+.env.*.local
 
-# Virtual envs
-.venv/
-venv/
-env/
+# Caches
+.cache/
+.eslintcache
+.stylelintcache
+.tsbuildinfo
+.parcel-cache/
+.npm/
+.eslintcache
+
+# Editors & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Python (kept defensive even on Node project — protects against stray scripts)
 __pycache__/
 *.pyc
 *.pyo
-*.pyd
-
-# Test / lint / type caches
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-.coverage
-htmlcov/
 
-# Data and runtime
-data/*.db
-data/*.sqlite
-data/*.sqlite3
-data/samples/.local/
-logs/
-*.log
-*.tmp
-*.temp
-
-# Frontend build artifacts
-frontend/node_modules/
-frontend/dist/
-frontend/build/
-frontend/.next/
-frontend/.nuxt/
-frontend/.cache/
-
-# Misc build outputs
-dist/
-build/
-coverage/
-
-# Round metadata that must not enter repo
+# Round metadata (must not ship to project repo)
 score.json
 
-# Editor / OS junk
-.DS_Store
-.idea/
-.vscode/
-*.swp
-# TypeScript 增量编译缓存
-*.tsbuildinfo
+# Test artifacts
+/tmp/
+.nyc_output/
+
+# NOTE: qrcode.jpg is intentionally NOT excluded — it ships with the README.

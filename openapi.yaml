@@ -1,0 +1,344 @@
+openapi: 3.0.3
+info:
+  title: lab-device-sync HTTP API
+  description: |
+    区域检验互联互通推送系统 — 运维与区域平台调用入口。
+    覆盖 /healthz /stats /dlq /dlq/{accession}/replay /openapi.json 五个端点，
+    业务主路径（HL7 socket → 解析 → MPI → LLM → FHIR → ACK）由 HL7 v2 socket server 承载，
+    不在此 HTTP API 中重复。本契约用于：(a) supertest 启动 app 后断言 contracts；
+    (b) curl/SDK 文档；(c) 表达 401/403/404/500 错误契约。
+  version: 0.1.0
+  contact:
+    name: lab-device-sync 维护组
+    email: devnull@example.com
+
+servers:
+  - url: http://localhost:8080
+    description: 本地开发
+  - url: http://127.0.0.1:8080
+    description: 本机（systemd / Docker 守护）
+
+# ============================================================
+# 路径
+# ============================================================
+paths:
+  /healthz:
+    get:
+      summary: 服务存活 + 计数器瞬时快照
+      description: |
+        区域编队返回（status: ok + counters snapshot），用于探活与轻量观测。
+        当 HTTP_API_TOKEN 配置时要求 Authorization: Bearer <token>，未配置时放行（开发态）。
+      responses:
+        "200":
+          description: 服务存活
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+        "401":
+          description: 缺少或错误的 Bearer token（当 HTTP_API_TOKEN 配置时）
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: 服务未就绪（启动窗口内依赖尚未初始化）
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /stats:
+    get:
+      summary: 60s 滚动窗口统计（latency p50/p95 + 收发计数）
+      description: |
+        返回最近 COUNTER_WINDOW_SECONDS（默认 60s）的滚动窗口计数与延迟分位。
+        counters 字段包含 received / written / dlq / llm_unreachable / mpi_ambiguous 五种事件计数。
+      responses:
+        "200":
+          description: 统计窗口快照
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatsResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /dlq:
+    get:
+      summary: 按时间范围查询 DLQ 失败明细（信息科值班排障）
+      description: |
+        返回 dlq 月分区表 UNION 查询结果，ISO8601 时间范围过滤。
+        若 from/to 都省略则返回最近 1 小时（按 received_at DESC）。
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+          required: false
+          description: 起始时间（ISO8601）
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+          required: false
+          description: 截止时间（ISO8601）
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 100
+            maximum: 1000
+          description: 单页最大返回条数
+      responses:
+        "200":
+          description: DLQ 明细列表（按 received_at DESC）
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DlqEntry"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /dlq/{accession}/replay:
+    post:
+      summary: 重放 DLQ 中某条 accession 对应的原始 HL7 消息（运维一键重放）
+      description: |
+        读 raw HL7 字节 + 重新走 pipeline（parse → MPI → LLM → FHIR → ACK）。
+        失败再次入 DLQ（更新 last_error + attempts++），成功清空 DLQ 该条。
+      parameters:
+        - name: accession
+          in: path
+          required: true
+          schema:
+            type: string
+          description: 由 OBR-3 提供的检验 accession 号（路径参数）
+      responses:
+        "200":
+          description: 重放结果
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReplayResponse"
+        "404":
+          description: accession 在 DLQ 中不存在
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: 重放失败（异常传播）
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /openapi.json:
+    get:
+      summary: 返回本契约 JSON 形式（运行时 introspect）
+      description: |
+        服务运行时将 openapi.yaml 解析为 JSON 形式返回，便于 SDK 代码生成与契约校验。
+      responses:
+        "200":
+          description: OpenAPI JSON 契约
+          content:
+            application/json:
+              schema:
+                type: object
+                description: OpenAPI 3.0.3 文档对象
+        "500":
+          description: 契约加载失败
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+# ============================================================
+# 组件 / 数据模型
+# ============================================================
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Token
+      description: |
+        当 HTTP_API_TOKEN 环境变量非空时启用 Bearer 鉴权。
+        凭据仅从环境变量读取，不接受请求体或 query 传入。
+
+  responses:
+    Unauthorized:
+      description: 缺少或错误的 Bearer token
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    BadRequest:
+      description: 请求参数校验失败
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+
+  schemas:
+    HealthResponse:
+      type: object
+      description: 服务存活 + 累计计数器瞬时快照
+      required: [status, version, uptime_sec, counters, started_at]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded, down]
+          description: ok = HL7 socket + HTTP API + DLQ store 全部就绪；degraded = 任一未就绪
+        version:
+          type: string
+          description: package.json version
+        uptime_sec:
+          type: integer
+          minimum: 0
+          description: 自进程启动以来的秒数
+        counters:
+          type: object
+          description: 累计事件计数（不是滚动窗口）
+          required: [received, written, dlq]
+          properties:
+            received:
+              type: integer
+              minimum: 0
+              description: HL7 消息累计入站条数
+            written:
+              type: integer
+              minimum: 0
+              description: FHIR POST 2xx 累计成功条数（含 409 幂等）
+            dlq:
+              type: integer
+              minimum: 0
+              description: DLQ 累计入表条数
+            llm_unreachable:
+              type: integer
+              minimum: 0
+              description: 累计模型不可达降级次数
+            mpi_ambiguous:
+              type: integer
+              minimum: 0
+              description: 累计 MPI 歧义次数
+        started_at:
+          type: string
+          format: date-time
+          description: 进程启动时间（ISO8601）
+
+    StatsResponse:
+      type: object
+      description: 最近 COUNTER_WINDOW_SECONDS 滚动窗口的统计
+      required: [window_sec, counters, latency_ms, generated_at]
+      properties:
+        window_sec:
+          type: integer
+          description: 窗口秒数（默认 60）
+        counters:
+          type: object
+          description: 窗口内各事件计数
+          additionalProperties:
+            type: integer
+            minimum: 0
+        latency_ms:
+          type: object
+          description: 端到端处理时延分位（毫秒）
+          required: [p50, p95, max]
+          properties:
+            p50:
+              type: number
+              minimum: 0
+            p95:
+              type: number
+              minimum: 0
+            max:
+              type: number
+              minimum: 0
+        generated_at:
+          type: string
+          format: date-time
+
+    DlqEntry:
+      type: object
+      description: DLQ 一条失败明细
+      required: [accession, msh10, received_at, last_error, attempts, reason]
+      properties:
+        accession:
+          type: string
+          description: OBR-3 提供的检验 accession 号（主键）
+        msh10:
+          type: string
+          description: MSH-10 消息控制 ID
+        received_at:
+          type: string
+          format: date-time
+          description: 入站时间（ISO8601）
+        last_error:
+          type: string
+          description: 最近一次错误描述
+        attempts:
+          type: integer
+          minimum: 0
+          description: 已尝试次数（replay 后递增）
+        reason:
+          type: string
+          description: |
+            失败分类标签（用于值班筛选）：
+            fhir_5xx_after_3_retries / llm_unreachable / mpi_unreachable /
+            parse_failed / mpi_ambiguous 等
+          example: fhir_5xx_after_3_retries
+        raw_hl7_path:
+          type: string
+          description: 原始 HL7 字节落地路径（相对 DLQ_RAW_HL7_DIR）
+        payload_json:
+          type: string
+          description: 解析后的 HL7Message JSON 串（zod 校验前/后均可）
+
+    ReplayResponse:
+      type: object
+      description: 重放结果
+      required: [accession, written]
+      properties:
+        accession:
+          type: string
+        written:
+          type: boolean
+          description: true 表示 FHIR POST 成功；false 表示仍失败
+        fhir_id:
+          type: string
+          description: 写入成功时 FHIR 资源 id
+        error:
+          type: string
+          description: written=false 时的错误描述
+        replayed_at:
+          type: string
+          format: date-time
+
+    ErrorResponse:
+      type: object
+      description: 通用错误响应
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          description: 错误代码（大写蛇形命名）
+          example: UNAUTHORIZED
+        message:
+          type: string
+          description: 人类可读描述
+        details:
+          type: object
+          description: 可选结构化字段（如 zod 校验失败明细）
+          additionalProperties: true
+
+security:
+  - bearerAuth: []

@@ -1,0 +1,8 @@
+================================================================
+lab-device-sync · 真实起 run 日志（来自 dist/index.js PID=40156）
+采集时间: 2026-10-18T22:27:32Z
+================================================================
+{"level":30,"time":"2026-10-18T22:27:31.749Z","service":"lab-device-sync","version":"0.1.0","stage":"startup","service":"lab-device-sync","version":"0.1.0","hl7_port":2576,"http_port":8081,"has_llm_credentials":true,"has_api_bearer":false,"regional_fhir":"http://127.0.0.1:19001/fhir","mpi_fhir":"http://127.0.0.1:19002/fhir","dlq_db_path":"./data/dlq-screenshot.sqlite","raw_hl7_dir":"./data/raw-screenshot","msg":"startup"}
+{"level":30,"time":"2026-10-18T22:27:31.750Z","service":"lab-device-sync","version":"0.1.0","stage":"dlq_init","table":"dlq_2026_10","db_path":"./data/dlq-screenshot.sqlite","msg":"dlq_init"}
+{"level":30,"time":"2026-10-18T22:27:31.754Z","service":"lab-device-sync","version":"0.1.0","stage":"hl7_listen","port":2576,"msg":"HL7 MLLP listening on :2576","msg":"hl7_listen"}
+{"level":30,"time":"2026-10-18T22:27:31.756Z","service":"lab-device-sync","version":"0.1.0","stage":"http_listen","port":8081,"version":"0.1.0","msg":"HTTP API listening on http://0.0.0.0:8081","msg":"http_listen"}

@@ -1,0 +1,28 @@
+lab-device-sync · npm test 真实摘要（来自 vitest run 输出）
+采集时间: 2026-10-18T22:27:43Z
+----------------------------------------
+ ✓ tests/integration/http-routes.test.ts (30 tests) 199ms
+ ✓ tests/integration/end-to-end-model-mpi-edge.test.ts (2 tests) 245ms
+ ✓ tests/integration/end-to-end-fhir-5xx.test.ts (5 tests) 198ms
+ ✓ tests/unit/dlq-replay.test.ts (19 tests) 14ms
+ ✓ tests/unit/loinc-gate.test.ts (54 tests) 8ms
+ ✓ tests/unit/fhir-patient-builder.test.ts (21 tests) 7ms
+ ✓ tests/integration/end-to-end-happy-path.test.ts (4 tests) 209ms
+ ✓ tests/unit/hl7-ack.test.ts (29 tests) 23ms
+ ✓ tests/unit/mpi-resolver.test.ts (41 tests) 10ms
+ ✓ tests/unit/fhir-write-client-origin.test.ts (27 tests) 12ms
+ ✓ tests/unit/hl7-parser.test.ts (25 tests) 7ms
+ ✓ tests/unit/obx-normalizer.test.ts (18 tests) 16ms
+ ✓ tests/unit/hl7-pending.test.ts (20 tests) 36ms
+ ✓ tests/unit/hl7-connection.test.ts (15 tests) 9ms
+ ✓ tests/unit/hl7-encoding.test.ts (21 tests) 18ms
+ ✓ tests/unit/openapi-contract.test.ts (14 tests) 49ms
+ ✓ tests/integration/hl7-socket.test.ts (6 tests) 273ms
+ ✓ tests/unit/obx-normalizer-fallback.test.ts (30 tests) 8269ms
+   ✓ buildObxNormalizerWithFallbackFromConfig — config guard + 降级 > 不传 overrides → 构造真实 ModelGateway（无 mock 时真实 fetch 会失败 → 走降级） 8260ms
+
+ Test Files  27 passed (27)
+      Tests  709 passed (709)
+   Start at  06:27:34
+   Duration  8.87s (transform 694ms, setup 0ms, collect 1.97s, tests 9.92s, environment 2ms, prepare 1.02s)
+

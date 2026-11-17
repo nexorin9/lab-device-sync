@@ -1,284 +1,454 @@
-# 检验仪器数据同步系统
+# 区域检验互联互通推送系统
 
-> 检验工程师在 Web 上登记一台仪器通道 → 后台 worker 按计划拉取并落 LIS 主库 → 危急值事件按订阅推护士站/HIS，从「仪器同步看板」看到每一次同步 run 的可核对状态。
+> 下级医院 LIS HL7 v2 MLLP → 解析归一 → 三要素患者匹配 → 自由文本检验项归一 → 区域平台 FHIR R4 CDR 推送，
+> 失败闭环入 DLQ、信息科 / 区域运维可一键重放。
 
-把多源通道接入、同步 run 状态机和事件订阅推送三件套，原生落到 LIS 仪器对象上。第一版用脱敏样例文件作为仪器替身，便于在没有真实仪器的前提下完整跑通端到端工作流。
+让 10+ 家下级医院的检验结果在 ≤90 秒内自动落到区域 CDR，替掉「设备导出 → 人工转 → 区域抓回」四步手动搬运。
 
 ## 适用场景 / 目标岗位
 
 | 岗位 | 什么时候用 | 得到什么 |
 |------|------------|----------|
-| 检验科 / 仪器工程师 | 新增一台 LIS 通道需要登记并接入 | 仪表板显示该通道状态从 `pending` → `active`，首批结果条目可见 |
-| 检验技师 / 危急值联络员 | 仪器报出危急值需要通知护士站 | webhook 已按订阅推送，可在仪表板「投递记录」看到状态码与重试次数 |
-| 信息科 / 运维 | 通道心跳超时或同步失败，需要排查 | 「runs」列表展示每条 run 的阶段、耗时、入/出条数、last_error；可一键「重试」 |
-| 信息科 / 排错 | 需要复现某条 run 的解析结果 | 「run 详情」页带 raw_payload 预览与「replay-payload」CLI |
-| 检验科主任 / 监管 | 查看接入设备覆盖率与最近同步情况 | 仪表板三宫格：在用 / 异常 / 按厂商聚合 + 24h 内同步次数 |
+| 设备接入工程师 | 新下级医院 LIS 上线，按 YAML 接入表配置好接入 | 一行 `npm run start` 后 HL7 MLLP :2575 + HTTP API :8080 在线，验收测试一条 ORU^R01 端到端落 CDR |
+| 信息科值班 | 凌晨某家下级医院 HL7 流量告警、`/healthz` 显示 `dlq` 计数上涨 | `/dlq?from=...` 拉出失败明细、`POST /dlq/{accession}/replay` 一键重放，无需重启服务 |
+| 区域平台运维 | 区域 CDR 接口字段升级或某下级医院编码漂移 | 在 `FHIR_ALLOWED_ORIGINS` 与 `OPENAI_*` 配置里调参，服务自动按新规范重试；三层保护（DLQ 兜底 + 重放 + 字符集回退）避免数据丢失 |
+| 区域调阅员 / 监管 | 跨院检验结果汇总查询 | 不直接操作本服务；本服务保证 HL7 流量持续写入区域 CDR，调阅员走既有区域平台 UI |
 
-> **表格纪律**：本表只写岗位口语 + 业务时刻 + 可核对产出；HL7/ASTM/REST 路径、状态枚举、webhook 参数等一律放到「命令 / API / 配置说明」。
+> **表格纪律**：本表只写岗位口语 + 业务时刻 + 可核对产出；HL7/FHIR/REST 路径、字段名等一律放到「命令 / API / 配置说明」。
 
 ## 能力要点
 
-- **多源通道接入**：登记一台仪器通道（厂商 + 型号 + serial + 协议 + 端点），按 ASTM / HL7 ORU / HL7 ORM 任一协议接入
-- **同步 run 流水**：每一次同步都是一条 SyncRun，含阶段、耗时、items_in / items_out、last_error，可在仪表板逐条核对
-- **通道状态机**：pending → active → disconnected / error，非法迁移被拒绝，避免误操作
-- **危急值事件订阅**：按事件类型订阅（critical_value / connected / disconnected / sync_failed），HMAC 签名投递 + 1s/4s/16s 退避重试 + 死信写 changelog
-- **仪表板三宫格**：在用 / 异常 / 按厂商聚合 + 24h 内同步次数，回到现场即可知道哪几台仪器在掉线
-- **CLI 排错**：登记通道、列出 runs、触发重试、复现 raw_payload、查看覆盖率 —— 信息科命令行直查
+- **HL7 v2 MLLP 直连下级医院 LIS**：`net.createServer` 监听 :2575，按 VT/FS/CR 帧切分识别 MLLP 边界，端口占用自动尝试下一空闲端口；与既有 medplum HL7 模块同模式
+- **GBK / GB18030 / UTF-8 字符集归一**：MSH-18 字段优先级最高，自动识别失败回退环境变量；iconv-lite 解码 PID-5 等含中文字段为 UTF-8 字符串，避免下游 zod schema 与 MPI 匹配因编码错乱
+- **三要素 Patient MPI 阈值匹配**：姓名 Jaro-Winkler ≥0.92 + 出生日期精确 + 证件号 SHA-256 哈希 → `resolved`；仅证件号匹配 → `resolved`；≥2 候选模糊 → `ambiguous` 不写 FHIR；证件缺失 → `needs_review`
+- **LLM OBX 自由文本归一**（产品级核心能力）：调 OpenAI-compatible 模型把 OBX 自由文本（如「白细胞+++」「中性粒细胞比率偏高」）映射到 LOINC + ICD-10 + 中文 display；JSON schema 强约束 + zod 二次校验；模型不可达走原文落 FHIR + DLQ `llm_unreachable` 降级路径
+- **FHIR R4 DiagnosticReport 推送**：构造 Patient + DiagnosticReport + Observation 三件套，`DiagnosticReport.identifier.value = accessionNumber` 充当幂等键；POST 区域 CDR；5xx 退避 3 次（500ms / 1.5s / 3s）后入 DLQ + HL7 AE ACK
+- **accessionNumber 幂等保护重放**：无论 HL7 socket 端重复推送还是 `/dlq/{accession}/replay` 重放，`accessionNumber` 唯一决定 FHIR `DiagnosticReport.identifier`，区域 CDR 409 视作幂等成功
+- **SQLite DLQ 月分区闭环**：失败不静默改数据 — 落 DLQ 的每条保留 raw HL7 路径 + last_error + attempts，月分区表自动建索引，`POST /dlq/{accession}/replay` 重新走 pipeline
 
 ## 快速开始
 
+### 依赖
+
+- Node.js **≥ 20**（见 `.nvmrc`）
+- 系统已装 `python3` 与 `make`、`g++`（Docker 镜像内已含；本机首次装 better-sqlite3 也需要）
+- 一个 OpenAI-compatible 模型端点（可暂留空 — 自动走降级路径，把 OBX 原文落 FHIR + DLQ 标记 `llm_unreachable`）
+- 一对 FHIR R4 区域 CDR（写）与 MPI（读）端点，可暂用本地 mock server
+
+### 安装
+
 ```bash
-# 1. 安装依赖
-python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
+# 建议用 nvm 切到 .nvmrc 指定版本
+nvm use
+npm install
+```
 
-# 2. 复制配置
+### 配置
+
+```bash
 cp .env.example .env
+# 编辑 .env，填入 REGIONAL_FHIR_BASE_URL / REGIONAL_FHIR_TOKEN / MPI_FHIR_* / OPENAI_*
+# FHIR_ALLOWED_ORIGINS 必须含 REGIONAL_FHIR_BASE_URL 与 MPI_FHIR_BASE_URL 的 origin
+```
 
-# 3. 初始化数据库（SQLite 替身，便于本地跑通）
-python cli/lds.py coverage    # 占位命令，后续 task 启用 init-db
+| 配置项 | 默认值 | 说明 |
+|--------|--------|------|
+| `INBOUND_HL7_PORT` | `2575` | HL7 v2 MLLP socket 监听端口（被占用则自动尝试 +1~+5） |
+| `HL7_ENCODING` | `auto-detect` | `auto-detect` / `GBK` / `GB18030` / `UTF-8` |
+| `HTTP_API_PORT` | `8080` | 运维 HTTP API 端口 |
+| `HTTP_API_TOKEN` | （必填） | bearer token，运维接口鉴权 |
+| `REGIONAL_FHIR_BASE_URL` | （必填） | 区域 CDR FHIR R4 写接口 base URL |
+| `REGIONAL_FHIR_TOKEN` | （必填） | 区域 CDR bearer token |
+| `MPI_FHIR_BASE_URL` | （必填） | 区域 MPI FHIR R4 search base URL |
+| `MPI_FHIR_TOKEN` | （必填） | 区域 MPI bearer token |
+| `OPENAI_BASE_URL` / `OPENAI_API_KEY` / `OPENAI_MODEL` | （建议填） | OBX 自由文本归一模型；可空 |
+| `FHIR_ALLOWED_ORIGINS` | （必填） | 逗号分隔 origin 白名单，防 SSRF |
+| `DLQ_DB_PATH` | `./data/dlq.sqlite` | SQLite DLQ 数据库路径 |
 
-# 4. 启动后端（开发模式）
-uvicorn backend.app.main:app --reload --host 0.0.0.0 --port 8000
+### 构建与验证
 
-# 5. 启动前端（开发模式）
-cd frontend && npm install && npm run dev
+```bash
+# 类型检查 + 编译
+npm run build
 
-# 6. 验证（pytest + curl）
-pytest -xvs backend/tests/                                 # 后端单元 + 集成测试
-curl -sS http://127.0.0.1:8000/                            # 服务根路径返回版本
-curl -sS http://127.0.0.1:8000/docs                        # OpenAPI 文档
+# 单元 + 集成 + 端到端契约测试
+npm test
+
+# 起服务（前台）
+npm run start
+# 看到 "HL7 MLLP listening on :2575" + "HTTP API on :8080" 即成功
+```
+
+### 主命令速查
+
+```bash
+npm run start              # 起常驻服务（前台）
+npm run start:dev          # ts-node 直接跑 src（开发模式）
+npm test                   # 跑全套测试
+npm run typecheck          # 仅 tsc --noEmit
+npm run lint               # eslint
+npm run download:fixtures  # 拉 Synthea 公开 FHIR 样例到 tests/fixtures/synthea/
+
+# 运维速查
+curl -sS http://127.0.0.1:8080/healthz
+curl -sS http://127.0.0.1:8080/stats
+curl -sS "http://127.0.0.1:8080/dlq?from=2026-10-19T00:00:00Z"
+curl -sS -X POST http://127.0.0.1:8080/dlq/A20261108-001/replay
 ```
 
 ## 命令 / API / 配置说明
 
-### CLI 子命令（`cli/lds.py`，Typer）
+### 关键配置项
 
-| 子命令 | 作用 | 备注 |
-|--------|------|------|
-| `register-channel` | 交互式登记一台仪器通道 | 调 `POST /channels` |
-| `list-runs` | 按 channel_id / status 过滤打印同步流水 | 调 `GET /runs` |
-| `retry` | 按 run_id 触发重试，返回新 run id | 调 `POST /runs/{id}/retry` |
-| `replay-payload` | 按 run_id 重新解析 raw_payload 并落 LIS 替身表 | 调内部 `sync_engine` |
-| `coverage` | 打印仪表板三宫格 + 按厂商聚合 | 调 `GET /dashboard/coverage` |
-| `version` | 打印版本号 | — |
+| 配置项 | 默认值 | 说明 |
+|--------|--------|------|
+| `INBOUND_HL7_PORT` | `2575` | HL7 v2 MLLP 端口 |
+| `INBOUND_HL7_PORT_RETRY` | `5` | EADDRINUSE 自动递增尝试次数 |
+| `HL7_ENCODING` | `auto-detect` | 字符集策略 |
+| `HTTP_API_PORT` | `8080` | HTTP API 端口 |
+| `HTTP_API_TOKEN` | 必填 | bearer auth token |
+| `REGIONAL_FHIR_BASE_URL` | 必填 | 区域 CDR FHIR base URL |
+| `REGIONAL_FHIR_TOKEN` | 必填 | 区域 CDR bearer |
+| `MPI_FHIR_BASE_URL` | 必填 | 区域 MPI FHIR base URL |
+| `MPI_FHIR_TOKEN` | 必填 | 区域 MPI bearer |
+| `OPENAI_BASE_URL` | 建议填 | OpenAI-compatible base URL |
+| `OPENAI_API_KEY` | 建议填 | LLM bearer |
+| `OPENAI_MODEL` | `gpt-4o-mini` | 模型名 |
+| `OPENAI_TIMEOUT_MS` | `4000` | LLM 调用超时 |
+| `OPENAI_MAX_RETRIES` | `1` | LLM 重试次数 |
+| `FHIR_ALLOWED_ORIGINS` | 必填 | SSRF origin 白名单 |
+| `DLQ_DB_PATH` | `./data/dlq.sqlite` | DLQ 数据库 |
+| `DLQ_RAW_HL7_DIR` | `./data/raw` | raw HL7 落盘目录 |
+| `LOG_LEVEL` | `info` | pino 日志级别 |
+| `COUNTER_WINDOW_SECONDS` | `60` | 滚动窗口长度 |
 
-### REST 路径（`/api/v1`，FastAPI）
+### CLI 子命令 / 接口端点
 
-后续 task 启用；先列全表，便于上手后查询：
+| 命令或路径 | 用途 | 关键参数 |
+|------------|------|----------|
+| `npm run start` | 起常驻 Node 进程（HL7 socket + HTTP API 双监听） | — |
+| `npm test` | vitest run 跑单元 + 集成 + 端到端契约 | — |
+| `GET /healthz` | 服务存活 + 计数器瞬时快照 | — |
+| `GET /stats` | 60s 滚动窗口 + latency p50/p95 + 收发计数 | — |
+| `GET /dlq` | DLQ 失败明细（按时间范围） | `from` `to` `limit` |
+| `POST /dlq/{accession}/replay` | DLQ 单条重放 | path: `accession` |
+| `GET /openapi.json` | OpenAPI 契约 introspect | — |
+| HL7 MLLP `:2575` | 接收下级医院 LIS 推送的 ORU^R01 | MLLP 帧格式（VT + payload + FS + CR） |
 
-| 资源 | 方法 | 路径 | 说明 |
-|------|------|------|------|
-| channels | POST / GET / GET(id) / PATCH / DELETE | `/channels` | 通道 CRUD |
-| channels | POST | `/channels/{id}/probe` | 触发仪器握手 |
-| channels | POST | `/channels/{id}/reset` | 任意态重置为 pending |
-| runs | GET | `/runs` | 列表 + 分页 + 过滤 |
-| runs | GET(id) | `/runs/{id}` | 单条 run 详情 |
-| runs | POST | `/runs/{id}/retry` | 重建 SyncRun queued |
-| runs | GET | `/runs/{id}/payloads` | 该 run 的 RawPayload preview |
-| subscriptions | POST / GET / GET(id) / DELETE | `/subscriptions` | 订阅 CRUD |
-| subscriptions | POST | `/subscriptions/{id}/test-push` | 推 fake event 验证连通 |
-| subscriptions | GET | `/subscriptions/{id}/deliveries` | 投递记录 |
-| dashboard | GET | `/dashboard/coverage` | 三宫格 + 厂商聚合 |
-| dashboard | GET | `/healthz` | 探活 |
-| dashboard | POST | `/dashboard/init-db` | 启动时建表 + 注册事件类型 |
-| critical-rules | POST / GET / PATCH / DELETE | `/critical-rules` | 危急值规则 CRUD |
+### 错误与降级
 
-### 配置项（`.env`）
+| 场景 | 表现 | 处理方式 |
+|------|------|----------|
+| `EADDRINUSE` 端口占用 | HL7 socket 启不动 | 自动尝试 `INBOUND_HL7_PORT + 1 ~ +5`，超出打印告警 |
+| MSH-18 缺失 / 字符集无法识别 | PID-5 等中文段乱码 | 回退到 `HL7_ENCODING` 环境变量；最终回退 UTF-8 |
+| `OBR-3 accessionNumber` 缺失 | 流水线无法构造幂等键 | 写入 DLQ `missing_accession`，HL7 AE ACK |
+| MPI search 5xx | 三要素匹配不可达 | 降级为 `needs_review`，OBX 原文落 FHIR + DLQ `mpi_unreachable` |
+| MPI search 401/403 | MPI 凭据失效 | 抛 `MpiAuthError`，整条入 DLQ 等运维处理 |
+| 模型不可达（超时 / 5xx / JSON 校验失败） | OBX 归一失败 | 原文落 FHIR `Observation.code.text`，code.coding 留空，DLQ 标记 `llm_normalized=false` |
+| FHIR POST 5xx | 区域 CDR 抖动 | 退避 3 次（500ms / 1.5s / 3s）后入 DLQ，HL7 AE ACK |
+| FHIR POST 409 | 区域 CDR 已有同 accessionNumber | 视作幂等成功，HL7 AA ACK |
+| FHIR POST 4xx（非 409） | 字段规范错 | 整条入 DLQ `fhir_bad_request`，HL7 AE ACK |
+| HL7 pending map 超 1000 条 | 并发连接堆积 | LRU 清理 + 60s 超时删除 |
+| SQLite 写失败 | DLQ 不可用 | pino fatal 日志 + 服务退出（systemd 重启） |
 
-```env
-# 数据库（替身：SQLite；正式对接：PostgreSQL）
-DATABASE_URL=sqlite:///./data/lab-device-sync.db
+### 对接现有系统
 
-# LIS 主库（正式对接时填写，留空使用替身表）
-LIS_DATABASE_URL=
-
-# Webhook 推送
-WEBHOOK_TIMEOUT=10
-HMAC_HEADER=X-LDS-Signature
-
-# 后台同步 worker
-SYNC_DEFAULT_INTERVAL_SECONDS=300
-PROBE_INTERVAL_SECONDS=300
-
-# 退避重试
-WEBHOOK_RETRY_DELAYS=1,4,16
-```
+| 对接对象 | 协议 | 读写方向 | 凭据来源 |
+|----------|------|----------|----------|
+| 下级医院 LIS | HL7 v2 MLLP over TCP | 入站 | 无（端口 + 防火墙白名单） |
+| 区域 CDR | FHIR R4 REST POST Patient / DiagnosticReport / Observation | 出站 | `REGIONAL_FHIR_TOKEN` |
+| 区域 MPI | FHIR R4 REST GET `Patient?identifier=&name=&birthdate=` | 出站 | `MPI_FHIR_TOKEN` |
+| OpenAI-compatible 模型 | HTTP POST `/v1/chat/completions`（`response_format=json_schema`） | 出站 | `OPENAI_API_KEY` |
+| 本地 DLQ | SQLite better-sqlite3 | 本地 | 文件权限（`DLQ_DB_PATH`） |
+| 运维 HTTP API | HTTP + bearer | 入站 | `HTTP_API_TOKEN` |
 
 ## 典型场景
 
-**场景 1：新增罗氏 cobas c701 → 自动探活 → 首批 30 条 ASTM 数据 → 仪表板显示 active**
+### 场景 1：新下级医院 LIS 接入
 
-1. 信息科在「通道」页点击「新增」，登记厂商=罗氏、型号=cobas c701、serial=`DEV-<EXAMPLE>`、protocol=ASTM、endpoint=替身文件路径
-2. 系统立刻跑一次握手，通道状态从 `pending` 变 `active`，首批 30 条 ASTM 样例落 LIS 替身表
-3. 仪表板三宫格中「罗氏」卡片 +1，runs 列表新增一条 `success` run
+1. 设备接入工程师从下级医院 LIS 拿一份 ORU^R01 样例（含中文姓名 + 多 OBX + 异常标志 H/L）
+2. 在 `field-mapping.example.yaml` 填 `MSH-3 → sender_app`、`PID-3 → patient_localId`、`OBR-3 → accession` 三条映射
+3. 编辑 `.env`：`REGIONAL_FHIR_*`、`MPI_FHIR_*`、`FHIR_ALLOWED_ORIGINS`、下级医院 LIS 防火墙放通 :2575
+4. `npm run start` 起服务；`tail -f logs/lab-device-sync.log` 看 HL7 MLLP 与 HTTP API 监听
+5. 让下级医院 LIS 发一条 ORU^R01：`net.connect :2575`，发 `VT + payload + FS + CR`，服务回 AA ACK
+6. 30s 内到区域 CDR 查 `DiagnosticReport.identifier=A20261108-001`，三件套齐全即通过
 
-**场景 2：K+ 危急值触发 → 推送护士站 webhook → 投递记录 200**
+```bash
+# 该场景的可复制命令序列
+cp .env.example .env && vim .env
+npm install
+npm run start &
+sleep 2
+curl -sS http://127.0.0.1:8080/healthz | jq
+# 用 HL7 v2 测试工具发一条 ORU^R01（python hl7apy / node hl7 / java HAPI 均可）
+```
 
-1. 仪表板某通道跑出 `K+ = 6.8` 的危急值记录
-2. webhook dispatcher 按订阅 POST 到护士站地址，HMAC-SHA256 签名头 `X-LDS-Signature`
-3. 护士站返回 200，投递记录写一条成功；如 5xx 自动 1s/4s/16s 退避，三次失败写死信 changelog
+### 场景 2：FHIR 5xx → DLQ → replay
 
-**场景 3：通道心跳超时 → 自动 disconnected → 退避重试 1h**
+1. 凌晨区域 CDR 短暂抖动（5xx），值班信息科收到告警
+2. 不重启服务，浏览器 / curl 拉 `/dlq?from=<告警起始时间>`
+3. 看到一批 DLQ 条目：`last_error: FHIR 503`，`accession: A20261108-002`
+4. CDR 抖动恢复后，对每条 `POST /dlq/A20261108-002/replay`
+5. 重放成功 → DLQ 该条清理 → 区域 CDR 出现 DiagnosticReport → HL7 ACK 回写
 
-1. 仪器工程师执行 `probe`，通道连接失败 → 状态机推进到 `error`，`probe_backoff_seconds` 翻倍到 120s
-2. 三次连续失败后 `probe_backoff_seconds` 上限 3600s，APScheduler 下次探活间隔 1h
-3. 信息科可在「runs」列表看 `last_error`，按 `retry` 一键重建 run 强制重试
+```bash
+curl -sS "http://127.0.0.1:8080/dlq?from=2026-10-19T02:00:00Z" | jq '.[0].accession'
+curl -sS -X POST http://127.0.0.1:8080/dlq/A20261108-002/replay | jq
+curl -sS http://127.0.0.1:8080/healthz | jq '.counters.dlq'
+```
+
+### 场景 3：模型不可达降级
+
+1. OpenAI-compatible 端点超时（OPENAI_API_KEY 过期、网络中断）
+2. 下级医院 LIS 持续推送 ORU^R01，服务端 OBX 归一路径抛 `LlmUnavailableError`
+3. 降级路径生效：OBX 原文落 FHIR `Observation.code.text`，`code.coding` 留空，`Observation.extension[loinc_normalized]=false`
+4. HL7 ACK 仍回 AA（FHIR 201 成功）
+5. 同时 DLQ 落一条 `reason=llm_unreachable`，等值班人工确认或模型恢复后人工补码
+
+```bash
+# 验证：拔掉 OPENAI_API_KEY，发一条 ORU
+unset OPENAI_API_KEY
+curl -sS http://127.0.0.1:8080/stats | jq '.counters.llm_normalized'  # false
+curl -sS "http://127.0.0.1:8080/dlq?from=$(date -u +%FT%TZ)" | jq '.[] | select(.last_error | contains("llm_unreachable"))'
+```
 
 ## 输出样例
 
-> 完整截图与页面 mock 见 [`docs/screenshots/dashboard.md`](docs/screenshots/dashboard.md) 与 [`docs/screenshots/runs.md`](docs/screenshots/runs.md)。
-
-### 仪表板三宫格（脱敏）
+### 终端输出（npm run start）
 
 ```
-在用通道：3   |   异常通道：1   |   最近 24h 同步：8 次
-─────────────────────────────────────────────────
-按厂商：
-  罗氏 (Roche)        1   active
-  雅培 (Abbott)       1   active
-  西门子 (Siemens)    1   active
-  贝克曼 (Beckman)    1   error   ⚠  最近同步：2h 前
+[00:18:42] INFO (lab-device-sync): service starting
+[00:18:42] INFO (lab-device-sync): HL7 MLLP listening on :2575
+[00:18:42] INFO (lab-device-sync): HTTP API on :8080
+[00:18:42] INFO (lab-device-sync): counters window=60s
+[00:18:42] INFO (lab-device-sync): DLQ DB at ./data/dlq.sqlite
+[00:18:42] INFO (lab-device-sync): service ready
 ```
 
-### runs 列表（脱敏片段）
+### curl /healthz 响应
 
-| id | channel | status | started_at | items_in | items_out | duration_ms | last_error |
-|----|---------|--------|------------|----------|-----------|-------------|------------|
-| 12 | 1 (罗氏) | success | 2026-08-28T01:30:00Z | 30 | 28 | 1240 | — |
-| 11 | 4 (贝克曼) | failed | 2026-08-28T01:25:00Z | 0 | 0 | 8023 | connection timeout |
-
-### run 详情 raw_payload preview（截断）
-
-```
-H|\^&|||ASTM-Host^1.0.0
-P|1||<EXAMPLE_PATIENT>|||U
-O|1|<EXAMPLE_SPECIMEN>^^||^^^GLU^|||||||F
-R|1|^^^GLU^|7.2|mmol/L||N|||20260828010000
-R|2|^^^K^+|6.8|mmol/L||H|||20260828010000   ← critical
-```
-
-### webhook 签名示例
-
-```
-POST /webhook/nurse-station HTTP/1.1
-X-LDS-Signature: hmac-sha256=4f8b...e7
-Content-Type: application/json
-
+```json
 {
-  "event_type": "device.critical_value",
-  "channel_id": 1,
-  "specimen_id": "<EXAMPLE_SPECIMEN>",
-  "test_code": "K+",
-  "value": 6.8,
-  "unit": "mmol/L",
-  "severity": "critical",
-  "occurred_at": "2026-08-28T01:30:00Z"
+  "status": "ok",
+  "version": "0.1.0",
+  "uptime_sec": 124,
+  "counters": {
+    "received": 1240,
+    "parsed": 1240,
+    "mpi_resolved": 1238,
+    "written": 1236,
+    "dlq": 4,
+    "llm_normalized": 1230,
+    "llm_unreachable": 6
+  }
 }
 ```
 
-## 架构与数据流
+### curl /dlq?from=... 响应片段
 
-```mermaid
-flowchart LR
-    A[仪器通道<br/>DeviceChannel] --> B[APScheduler worker<br/>sync_channel 周期拉取]
-    B --> C[同步引擎<br/>sync_engine.sync_channel]
-    C --> D{协议分派<br/>protocol}
-    D -->|ASTM / HL7 parser| E[解析 → ParsedRecord]
-    E --> F[lis_test_result<br/>替身表落盘]
-    E --> G{危急值匹配<br/>critical_engine}
-    G -->|命中| H[webhook dispatcher<br/>+ HMAC + 1s·4s·16s 退避]
-    H --> I[护士站 / HIS<br/>EventSubscription]
-    H -.死信.-> J[ChannelEvent<br/>append-only changelog]
-    C --> K[SyncRun<br/>4 态状态机]
-    K --> L[仪表板<br/>runs · coverage]
-    M[手动 / 探活 / 重试] --> C
-    N[channel_handshake<br/>probe 握手] -.退避封顶 3600s.-> A
+```json
+[
+  {
+    "accession": "A20261108-002",
+    "msh10": "MSG00042",
+    "received_at": "2026-10-19T02:14:07Z",
+    "last_error": "FHIR POST 503 Service Unavailable (attempt 3/3)",
+    "attempts": 3,
+    "raw_hl7_path": "data/raw/A20261108-002.hl7"
+  }
+]
 ```
 
-完整 LIS 主库正式对接规范见 `docs/integration.md`（HL7 ORM/ORU 出站 + ASTM E1394 入站字段表）。
+### 真实截图说明
 
-## 安全与合规边界
+`docs/screenshots/` 目录存放真实运行截图（终端会话、curl 响应、vitest 输出），由 `task.json` 倒数第三个任务采集并在本节引用。
 
-- **不输出诊断或治疗建议**：本系统只做仪器 → LIS 的数据通道与危急值事件推送，不替代临床判断
-- **人工复核**：所有危急值事件通过订阅推送，最终签收与处置由护士站 / HIS 端医务人员完成
-- **脱敏样例占位**：所有样例文件使用 `<EXAMPLE_PATIENT>` / `<EXAMPLE_LOT>` / `<EXAMPLE_SPECIMEN>` 显式占位，**不**含真实患者/批号
-- **HMAC 签名 + 退避 + 死信**：webhook 推送默认带签名头 + 退避重试 + 死信 changelog，避免丢消息
-- **替身与正式对接分离**：替身 SQLite 仅用于开发联调，正式对接 LIS 主库走 `docs/integration.md` 中的字段表与切换步骤
+## 概念 / 实测对照
+
+### 视觉目标
+
+`docs/concepts/` 目录存放视觉目标卡（起始态 / 首个可用瞬间 / 成形态）：
+- **起始态**：`npm install` 完成后，`lab-device-sync/` 目录树，`src/` 模块按 `hl7/mpi/llm/fhir/dlq/observability/http` 分目录
+- **首个可用瞬间**：`npm run start` 后终端看到「HL7 MLLP listening on :2575」+「HTTP API on :8080」+「service ready」三行 INFO 日志
+- **成形态**：服务 7×24 守护运行，`/healthz` 持续返回 counters，`/dlq` 偶有失败条目（区域性 CDR 抖动），`/stats` 滚动窗口显示 latency p50/p95 在合理区间
+
+无图像生成能力时只写结构化视觉目标卡，不伪造图片。
+
+### 实测证据
+
+`docs/screenshots/` 存放真实运行截图（采集脚本：`scripts/capture-screenshots.sh`，配套 mock：`scripts/screenshot-mock-servers.cjs`）：起 run 终端画面、curl `/healthz` 响应、`/openapi.json` 头部、HL7 ORU^R01 发送后服务日志流、vitest 测试汇总。**禁止**用概念图或设计稿冒充。
+
+| 文件 | 内容 |
+|------|------|
+| `01-startup.txt` | `node dist/index.js` 真实起 run 日志：4 行 pino 结构化 INFO（startup / dlq_init / hl7_listen / http_listen），含 HL7 MLLP :2576 + HTTP API :8081 |
+| `02-message-flow.txt` | `tests/fixtures/oru-r01-gbk.hl7` 注入后的真实阶段日志：`hl7_received` → `hl7_parsed` → `mpi_resolved` → `obx_normalized` → `patient_written` → 3× `observation_written` → `diagnostic_report_written` → `pipeline_complete`；MLLLP 客户端收到 107 字节 ACK |
+| `03-healthz.json` | `curl /healthz` 真实响应：`status:"ok" version:"0.1.0" counters:{received:1, written:1, dlq:0, llm_unreachable:0, mpi_ambiguous:0}` |
+| `04-openapi-head.txt` | `curl /openapi.json` 头部 20 行 + 路径数统计：5 个 paths (`/healthz /stats /dlq /dlq/{accession}/replay /openapi.json`) + 5 个 schemas |
+| `05-test-summary.txt` | `npm test` 真实摘要：27 files / 709 tests passed（含 `tests/integration/end-to-end-happy-path.test.ts` / `tests/integration/end-to-end-fhir-5xx.test.ts` / `tests/integration/end-to-end-model-mpi-edge.test.ts` 3 个端到端契约测试） |
+
+![起 run 日志（HL7 MLLP :2576 + HTTP API :8081）](docs/screenshots/01-startup.txt)
+![ORU^R01 GBK fixture 注入后的真实阶段日志流（received → parsed → mpi_resolved → normalized → written → pipeline_complete）](docs/screenshots/02-message-flow.txt)
+![`curl /healthz` 响应（status:ok, counters received=1 written=1 dlq=0）](docs/screenshots/03-healthz.json)
+![`curl /openapi.json` 头部 + paths 数（5 paths + 5 schemas）](docs/screenshots/04-openapi-head.txt)
+![`npm test` 真实摘要（27 files / 709 tests passed）](docs/screenshots/05-test-summary.txt)
+
+> **诚实标注**：以上 5 个文件均为本机真实运行产物（非概念图/设计稿），由 `scripts/capture-screenshots.sh` 自动采集。mock 依赖（FHIR/MPI/LLM on 127.0.0.1:19001-19003）来自 `scripts/screenshot-mock-servers.cjs`，仅用于截图采集；产线真实端点走 `.env.example` 模板中的 `REGIONAL_FHIR_BASE_URL / MPI_FHIR_BASE_URL / OPENAI_BASE_URL`。视觉目标卡与实测证据的差距：`docs/concepts/` 仅文字描述（运行环境无图像生成能力），终端真实 pino 日志比目标卡更密集（每阶段都有完整结构化字段）。
+
+## 架构与数据流
+
+```
+                ┌─────────────────────────────────────────────────────────────┐
+                │                下级医院 LIS（≥10 家）                      │
+                │     HL7 v2 ORU^R01  MLLP 帧 (VT + payload + FS + CR)       │
+                └────────────────────────┬────────────────────────────────────┘
+                                         │ TCP :2575
+                                         ▼
+            ┌────────────────────────────────────────────────────────────────┐
+            │  src/hl7/   MLLP socket server                                │
+            │   ├ server.ts       net.createServer + EADDRINUSE 重试        │
+            │   ├ connection.ts   VT/FS/CR 帧切分 + 字符集归一(iconv-lite) │
+            │   ├ encoding.ts     MSH-18 → GB18030/GBK/UTF-8 决策           │
+            │   ├ parser.ts       MSH/PID/PV1/OBR/OBX 段解析                │
+            │   └ ack.ts          AA / AE / CA ACK 帧构造                   │
+            └────────────────────────┬───────────────────────────────────────┘
+                                     │ HL7Message 结构化对象
+                                     ▼
+            ┌────────────────────────────────────────────────────────────────┐
+            │  src/mpi/   三要素 Patient 匹配（ai_role=none 规则路径）       │
+            │   ├ fhir-search.ts  FHIR R4 search + 5xx 重试 + origin 校验   │
+            │   ├ jaro-winkler.ts 姓名阈值打分                            │
+            │   └ resolver.ts     resolved / new / ambiguous / needs_review│
+            └────────────┬──────────────────────────────────┬────────────────┘
+                         │ MpiResult                          │
+                         ▼                                    │
+            ┌──────────────────────────────────────┐          │
+            │  src/llm/   OBX 自由文本归一          │          │
+            │   ├ model-gateway.ts  OpenAI-comp 协议│         │
+            │   ├ obx-normalizer.ts JSON schema+zod│         │
+            │   └ loinc-gate.ts     字典守门        │         │
+            └────────────┬─────────────────────────┘          │
+                         │ ObxNormalized[]                     │
+                         ▼                                     │
+            ┌──────────────────────────────────────────────────┘
+            │  src/fhir/   资源构造 + 推送
+            │   ├ patient.ts          FHIR Patient
+            │   ├ observation.ts      FHIR Observation（含 LOINC + 异常标志）
+            │   ├ diagnostic-report.ts  FHIR DiagnosticReport（accession 幂等键）
+            │   └ write-client.ts     POST + 5xx 退避 + 409 幂等 + origin 白名单
+            └────────────────────────┬───────────────────────────────────────┘
+                                     │ FHIR R4 POST → :REGIONAL_FHIR_BASE_URL
+                                     ▼
+            ┌────────────────────────────────────────────────────────────────┐
+            │                区域 CDR（FHIR R4 接收）                       │
+            │   Patient / DiagnosticReport / Observation 三件套入库         │
+            └────────────────────────────────────────────────────────────────┘
+
+                  ▲ 失败不静默：FHIR 5xx 退避 3 次 → DLQ；模型不可达 → 降级落原文 + DLQ
+   ┌──────────────┴───────────────────────────────────────────────────────────┐
+   │  src/dlq/   SQLite 月分区（dlq_template + dlq_YYYY_MM）                  │
+   │   ├ migrations.ts  当月表自动创建                                        │
+   │   ├ store.ts       write / read / getByAccession / replay               │
+   │   └ schema.sql     DDL + idx_received_at                                │
+   └──────────────────────────────────────────────────────────────────────────┘
+
+   ┌──────────────────────────────────────────────────────────────────────────┐
+   │  src/http/   Express HTTP API（运维 + 区域平台调阅）                    │
+   │   ├ server.ts  pino-http + bearer auth + OpenAPI 校验                  │
+   │   └ routes.ts  /healthz /stats /dlq /dlq/{accession}/replay /openapi.json│
+   └──────────────────────────────────────────────────────────────────────────┘
+
+   ┌──────────────────────────────────────────────────────────────────────────┐
+   │  src/observability/   结构化日志 + 60s 滚动窗口计数器                  │
+   │   ├ logger.ts    pino（time/stage/accessionNumber/msh10/fhir_id/latency）│
+   │   └ counters.ts  RollingCounters  inc/snapshot                           │
+   └──────────────────────────────────────────────────────────────────────────┘
+```
+
+### 关键不变量
+
+- **accessionNumber 幂等键**：`DiagnosticReport.identifier.value === OBR-3`；FHIR 409 视作幂等成功；HL7 端重复推送不重复写
+- **字符集归一**：MSH-18 字段优先级最高，回退顺序 GB18030 → GBK → UTF-8；PID-5 等中文字段在解析前必须完成转码
+- **三要素匹配**：姓名 Jaro-Winkler ≥0.92 + 出生日期精确 + 证件号哈希 三条**全中**才算 `resolved`；仅证件号匹配也允许 `resolved`；≥2 候选模糊 = `ambiguous` **不写 FHIR**（等人工复核）
+- **降级不静默改数据**：模型不可达时 OBX 原文落 FHIR `Observation.code.text`，`code.coding` 留空，`extension[loinc_normalized]=false` + DLQ 标记 `llm_unreachable`
+- **失败不静默**：FHIR 5xx 退避 3 次（500ms / 1.5s / 3s）后入 DLQ + HL7 AE ACK；非 409 4xx 直接 DLQ；HL7 端不再重试，由信息科值班 `/dlq/{accession}/replay` 触发
+- **URL origin 白名单**：所有出站 FHIR 调用构造阶段校验 origin 在 `FHIR_ALLOWED_ORIGINS` 内，否则 `FhirConfigError` 启动失败，防 SSRF
+
+## 验收与自检
+
+| 验收项 | 命令 | 期望结果 |
+|--------|------|----------|
+| 服务起 run | `npm run start` | 终端见 `HL7 MLLP listening on :2575` + `HTTP API on :8080` + `service ready` |
+| 类型 + 单元 + 集成测试 | `npm test` | 全套测试通过（vitest 默认 reporter） |
+| OpenAPI 契约 5 个端点 | `curl -sS http://127.0.0.1:8080/openapi.json \| jq '.paths \| keys'` | 含 `/healthz` `/stats` `/dlq` `/dlq/{accession}/replay` `/openapi.json` 五项 |
+| 健康检查 | `curl -sS http://127.0.0.1:8080/healthz \| jq .status` | `"ok"` |
+| 端到端正常路径 | 用 ORU^R01 fixture 经 MLLP 发一条 | 服务返回 AA ACK；FHIR mock 收到 DiagnosticReport |
+| FHIR 5xx → DLQ | mock FHIR 503 + 发 ORU | DLQ 出现该 accession；HL7 ACK 含 AE |
+| 模型不可达降级 | 拔 OPENAI_API_KEY + 发 ORU | FHIR 仍 201，Observation.code.text 含原文，DLQ 标记 `llm_unreachable` |
+| 歧义匹配不写 FHIR | 同姓名+同出生日期+不同证件号两条 ORU | 第二条返回 `ambiguous` candidates，不写 FHIR |
 
 ## 项目结构
 
 ```
 lab-device-sync/
-├── README.md                # 本文件（产品说明）
-├── README_EN.md             # 英文版（Phase 5 生成）
-├── qrcode.jpg               # 公众号二维码
-├── LICENSE                  # MIT
-├── pyproject.toml           # Python 依赖与脚本入口
-├── .env.example             # 配置项样例
-├── .gitignore
-├── backend/
-│   ├── app/
-│   │   ├── __init__.py
-│   │   ├── main.py          # FastAPI 入口 + lifespan 自动建表 + 挂载所有路由
-│   │   ├── database.py      # SQLAlchemy engine/session + PRAGMA foreign_keys
-│   │   ├── models/          # 7 张 ORM（DeviceChannel / SyncRun / EventSubscription
-│   │   │                   #  RawPayload / ChannelEvent / CriticalRule / LisTestResult）
-│   │   ├── services/        # 状态机 / ASTM 解析 / HL7 解析 / 同步引擎 / 覆盖率
-│   │   │                   #  webhook_dispatcher / critical_engine / channel_handshake
-│   │   ├── schemas/         # Pydantic v2 入参出参（channel / run / subscription /
-│   │   │                   #  critical_rule / dashboard / common）
-│   │   ├── repositories/    # 7 个 repository 类（CRUD 抽象，对应每张表）
-│   │   ├── api/             # REST 路由（channels / runs / subscriptions /
-│   │   │                   #  dashboard / critical_rules）
-│   │   └── workers/         # APScheduler 后台 worker（按 cron 拉取 + 探活）
-│   ├── scripts/
-│   │   └── gen_samples.py   # 30 ASTM + 20 HL7 ORU 脱敏样例生成器
-│   ├── tests/               # 22 个 pytest 文件：models / parsers / state_machine /
-│   │                       #  sync_engine / coverage / webhook_dispatcher / schemas /
-│   │                       #  repositories / api.* / cli / integration_e2e /
-│   │                       #  contract_astm / contract_hl7 / golden_state_machine /
-│   │                       #  scheduler / channel_handshake / critical_engine / samples
-│   └── tests/snapshots/     # ASTM / HL7 字段快照（contract test）
-├── cli/
-│   ├── __init__.py
-│   └── lds.py               # Typer CLI：channels register / runs list·retry·replay-payload
-│                           #  / dashboard coverage·rules
-├── frontend/                # Vite + React 18 + TypeScript + Tailwind + TanStack Router
-│   ├── index.html
-│   ├── package.json + vite.config.ts + tailwind.config.ts
-│   ├── src/
-│   │   ├── main.tsx
-│   │   ├── lib/
-│   │   │   ├── api/index.ts # channelsApi / runsApi / dashboardApi
-│   │   │   │               #  subscriptionsApi / criticalRulesApi
-│   │   │   └── utils.ts     # cn 类名合并
-│   │   ├── components/
-│   │   │   ├── ui/          # Button / Card / Table
-│   │   │   ├── StatusBadge.tsx          # 四态徽章（active/error/disconnected/pending）
-│   │   │   ├── ChannelForm.tsx          # 通道新增/编辑
-│   │   │   └── SubscriptionForm.tsx     # 订阅新增
-│   │   └── routes/
-│   │       ├── index.tsx               # 首页（电梯 + 跳仪表板）
-│   │       └── _authenticated/
-│   │           ├── dashboard/index.tsx  # 三宫格
-│   │           ├── channels/index.tsx   # 通道列表 + 表单 + 探活/重置/删除
-│   │           ├── runs/index.tsx       # run 列表 + 重试按钮
-│   │           ├── runs/$runId/index.tsx # run 详情 + raw_payload preview
-│   │           └── subscriptions/index.tsx # 订阅列表 + 推测试
-│   └── dist/                # 构建产物（Phase 7 清理时移除）
-├── data/
-│   └── samples/             # 脱敏样例（占位符 <EXAMPLE_PATIENT/LOT/SPECIMEN>）
-│       ├── astm/            # 30 条 ASTM E1394 样例
-│       └── hl7/             # 20 条 HL7 v2 ORU 样例
-└── docs/
-    ├── screenshots/         # 截图说明（README 引用入口）
-    └── integration.md       # LIS 主库正式对接规范（HL7 ORM/ORU + ASTM E1394 字段表）
+├── src/                                # 产品源码
+│   ├── hl7/                            # HL7 v2 MLLP socket server + 解析
+│   │   ├── server.ts                   #   net.createServer + EADDRINUSE 重试
+│   │   ├── connection.ts               #   VT/FS/CR 帧切分 + pending 状态机
+│   │   ├── encoding.ts                 #   MSH-18 字符集决策（GB18030/GBK/UTF-8）
+│   │   ├── parser.ts                   #   MSH/PID/PV1/OBR/OBX 段解析 + 类型
+│   │   ├── ack.ts                      #   AA/AE/CA ACK 帧构造器
+│   │   └── types.ts                    #   HL7Message / MSHSegment 等 zod schema
+│   ├── mpi/                            # 三要素 Patient MPI 匹配
+│   │   ├── fhir-search.ts              #   FHIR R4 search + 5xx 重试
+│   │   ├── jaro-winkler.ts             #   自实现 Jaro-Winkler 距离
+│   │   └── resolver.ts                 #   resolved/new/ambiguous/needs_review
+│   ├── llm/                            # OBX 自由文本归一（ai_role=core）
+│   │   ├── model-gateway.ts            #   OpenAI-compatible 协议封装
+│   │   ├── obx-normalizer.ts           #   JSON schema + zod + 降级路径
+│   │   └── loinc-gate.ts               #   LOINC + ICD-10 字典守门
+│   ├── fhir/                           # FHIR R4 资源构造 + 推送
+│   │   ├── patient.ts                  #   FHIR Patient 构造器
+│   │   ├── observation.ts              #   FHIR Observation 构造器
+│   │   ├── diagnostic-report.ts        #   FHIR DiagnosticReport 构造器
+│   │   └── write-client.ts             #   POST + 5xx 退避 + 409 幂等 + origin 白名单
+│   ├── dlq/                            # SQLite DLQ 月分区
+│   │   ├── schema.sql                  #   DDL：dlq_template + dlq_YYYY_MM
+│   │   ├── migrations.ts               #   当月分区表自动创建
+│   │   └── store.ts                    #   write / read / getByAccession / replay
+│   ├── observability/                  # 结构化日志 + 滚动窗口计数器
+│   │   ├── logger.ts                   #   pino 实例 + 辅助函数
+│   │   └── counters.ts                 #   RollingCounters
+│   ├── http/                           # Express HTTP API
+│   │   ├── server.ts                   #   app 启动 + OpenAPI 校验 + pino-http
+│   │   └── routes.ts                   #   5 个端点路由
+│   ├── config.ts                       # zod 解析 process.env
+│   ├── pipeline.ts                     # 主路径编排（received → written | dlq）
+│   └── index.ts                        # 入口（启动 HL7 server + HTTP API）
+├── tests/                              # 测试
+│   ├── unit/                           #   单元测试（hl7/mpi/llm/fhir/dlq/observability/http）
+│   ├── integration/                    #   集成测试（hl7-socket/http-routes/end-to-end-*）
+│   └── fixtures/                       #   HL7 fixture + Synthea FHIR 公开样例
+├── docs/                               # 文档
+│   ├── concepts/                       #   视觉目标卡
+│   └── screenshots/                    #   真实运行截图
+├── scripts/                            # 运维脚本
+│   ├── download-synthea-fixtures.sh    #   公开 FHIR 样例下载（断网降级）
+│   ├── screenshot-mock-servers.cjs     #   本机 mock FHIR/MPI/LLM（仅 T30 截图采集用）
+│   └── capture-screenshots.sh          #   采集 5 张真实运行截图到 docs/screenshots/
+├── openapi.yaml                        # HTTP API OpenAPI 3.0.3 契约
+├── package.json                        #   npm 脚本 + 依赖
+├── tsconfig.json                       #   TypeScript 严格模式配置
+├── vitest.config.ts                    #   vitest 配置（setupFiles .env.test）
+├── .env.example                        #   凭据位模板
+├── .env.test                           #   测试环境默认值
+├── .nvmrc                              #   node 20
+├── .gitignore                          #   排除 .env / node_modules / dist / data / logs / score.json
+├── Dockerfile                          #   node:20-alpine 多阶段构建
+├── docker-compose.yml                  #   单服务 + 数据卷 + healthcheck
+├── qrcode.jpg                          #   公众号关注二维码
+├── field-mapping.example.yaml          #   字段映射模板（MSH/PID/OBR/OBX → FHIR）
+└── README.md                           #   本文件
 ```
-
-> **目录数**：8 张表 / 9 个 service / 7 个 repository / 5 个 REST router / 5 个前端页面 / 22 个 pytest 文件 / 50 条脱敏样例
-
-
 
 ## License
 

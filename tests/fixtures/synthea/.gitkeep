@@ -1,0 +1,8 @@
+# Synthea 公开 FHIR R4 样例数据目录占位
+#
+# 通过 scripts/download-synthea-fixtures.sh 下载并解压，生成 *.json 文件。
+# 详见 README.md → ## 快速开始 → ### 构建与验证 一节。
+#
+# 数据来源（公开 CC0 协议）：
+#   https://synthea.mitre.org/downloads/fhir/latest/synthea_sample_data_fhir_latest.zip
+#   镜像：https://github.com/synthetichealth/synthea-sample-data (main branch)

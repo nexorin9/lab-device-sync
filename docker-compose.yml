@@ -1,0 +1,30 @@
+version: "3.9"
+
+services:
+  lab-device-sync:
+    build: .
+    image: lab-device-sync:latest
+    container_name: lab-device-sync
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Allow container hosts in origin allowlist
+      FHIR_ALLOWED_ORIGINS: ${FHIR_ALLOWED_ORIGINS:-http://cdr.local,http://mpi.local}
+    ports:
+      - "2575:2575"   # HL7 v2 MLLP
+      - "8080:8080"   # HTTP API (healthz/stats/dlq/replay)
+    volumes:
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - lab-sync-net
+
+networks:
+  lab-sync-net:
+    driver: bridge

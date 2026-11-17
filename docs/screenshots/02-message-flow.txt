@@ -1,0 +1,20 @@
+================================================================
+lab-device-sync · 真实 ORU^R01 fixture 注入后的服务日志流
+采集时间: 2026-10-18T22:27:34Z
+fixture: tests/fixtures/oru-r01-gbk.hl7 (460 bytes GBK)
+================================================================
+{"level":30,"time":"2026-10-18T22:27:31.749Z","service":"lab-device-sync","version":"0.1.0","stage":"startup","service":"lab-device-sync","version":"0.1.0","hl7_port":2576,"http_port":8081,"has_llm_credentials":true,"has_api_bearer":false,"regional_fhir":"http://127.0.0.1:19001/fhir","mpi_fhir":"http://127.0.0.1:19002/fhir","dlq_db_path":"./data/dlq-screenshot.sqlite","raw_hl7_dir":"./data/raw-screenshot","msg":"startup"}
+{"level":30,"time":"2026-10-18T22:27:31.750Z","service":"lab-device-sync","version":"0.1.0","stage":"dlq_init","table":"dlq_2026_10","db_path":"./data/dlq-screenshot.sqlite","msg":"dlq_init"}
+{"level":30,"time":"2026-10-18T22:27:32.452Z","service":"lab-device-sync","version":"0.1.0","stage":"hl7_received","msh10":"MSG20261108-001","remoteAddress":"0.0.0.0","msg":"hl7_received"}
+{"level":30,"time":"2026-10-18T22:27:32.453Z","service":"lab-device-sync","version":"0.1.0","stage":"hl7_parsed","msh10":"MSG20261108-001","accession":"A20261108-001","obxCount":3,"msg":"hl7_parsed"}
+{"level":30,"time":"2026-10-18T22:27:32.471Z","service":"lab-device-sync","version":"0.1.0","stage":"mpi_resolved","msh10":"MSG20261108-001","accession":"A20261108-001","status":"resolved","candidateCount":1,"msg":"mpi_resolved"}
+{"level":30,"time":"2026-10-18T22:27:32.476Z","service":"lab-device-sync","version":"0.1.0","stage":"obx_normalized","msh10":"MSG20261108-001","accession":"A20261108-001","obxCount":3,"fallbackCount":0,"loincNormalizedCount":3,"msg":"obx_normalized"}
+{"level":30,"time":"2026-10-18T22:27:32.478Z","service":"lab-device-sync","version":"0.1.0","stage":"patient_written","msh10":"MSG20261108-001","accession":"A20261108-001","fhir_id":"pat-1792362452478","writeStatus":"written","msg":"patient_written"}
+{"level":30,"time":"2026-10-18T22:27:32.479Z","service":"lab-device-sync","version":"0.1.0","stage":"observation_written","msh10":"MSG20261108-001","accession":"A20261108-001","fhir_id":"obs-1792362452479","index":0,"writeStatus":"written","msg":"observation_written"}
+{"level":30,"time":"2026-10-18T22:27:32.481Z","service":"lab-device-sync","version":"0.1.0","stage":"observation_written","msh10":"MSG20261108-001","accession":"A20261108-001","fhir_id":"obs-1792362452481","index":1,"writeStatus":"written","msg":"observation_written"}
+{"level":30,"time":"2026-10-18T22:27:32.483Z","service":"lab-device-sync","version":"0.1.0","stage":"observation_written","msh10":"MSG20261108-001","accession":"A20261108-001","fhir_id":"obs-1792362452482","index":2,"writeStatus":"written","msg":"observation_written"}
+{"level":30,"time":"2026-10-18T22:27:32.485Z","service":"lab-device-sync","version":"0.1.0","stage":"diagnostic_report_written","msh10":"MSG20261108-001","accession":"A20261108-001","fhir_id":"dr-1792362452484","writeStatus":"written","msg":"diagnostic_report_written"}
+{"level":30,"time":"2026-10-18T22:27:32.485Z","service":"lab-device-sync","version":"0.1.0","stage":"pipeline_complete","msh10":"MSG20261108-001","accession":"A20261108-001","fallbackCount":0,"writtenAt":"2026-10-18T22:27:32.485Z","msg":"pipeline_complete"}
+
+--- MLLP 客户端结果 ---
+ACK received, 107 payload bytes

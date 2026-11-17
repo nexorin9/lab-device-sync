@@ -1,0 +1,203 @@
+# tests/fixtures/field-mapping.example.yaml
+#
+# HL7 v2 ORU^R01 → FHIR R4 DiagnosticReport 字段映射模板
+#
+# 本文件是 lab-device-sync 的**现场配置参考**，不是规范文档。
+# 每条规则描述「下级医院 LIS 上行的 HL7 v2 段.字段」如何映射到
+# 「区域平台 CDR 期望的 FHIR R4 字段」，由设备接入工程师按本院实际情况调整。
+#
+# 字段位置约定：
+#   - HL7 v2 的 PID-3 / OBR-3 / OBX-3 等用「段名-序号」表示（HL7 v2.5 标准）。
+#   - HL7 v2 的细分组件用 ^ & 分隔符展开（如 PID-5 = family^given^middle^suffix^prefix）。
+#   - FHIR R4 用 camelCase 字段名（如 Patient.identifier / DiagnosticReport.identifier）。
+#
+# 字段映射表（默认）
+
+mappings:
+  # ── HL7 MSH 元数据 → 区域 CDR sender/receiver 上下文（不入 FHIR body）──
+  - hl7_segment: MSH
+    hl7_field: MSH-3              # sending application
+    hl7_subfield: null
+    fhir_target: <metadata>
+    fhir_path: sender.display
+    notes: 下级 LIS 系统名（如 HIS_LIS）。同步写进区域 CDR audit log。
+  - hl7_segment: MSH
+    hl7_field: MSH-4              # sending facility
+    hl7_subfield: null
+    fhir_target: <metadata>
+    fhir_path: sender.facility
+    notes: 下级医院 / 检验科编码（如 OUTPATIENT_LAB）。
+  - hl7_segment: MSH
+    hl7_field: MSH-7              # message datetime
+    hl7_subfield: null
+    fhir_target: DiagnosticReport
+    fhir_path: issued
+    notes: DiagnosticReport.issued = MSH-7。YYYYMMDDHHMMSS → ISO 8601。
+  - hl7_segment: MSH
+    hl7_field: MSH-9              # message type
+    hl7_subfield: null
+    fhir_target: <none>
+    fhir_path: null
+    notes: 业务路由器根据 MSH-9 (ORU^R01 / ADT^A01 等) 决定 pipeline 入口。
+  - hl7_segment: MSH
+    hl7_field: MSH-10             # message control id
+    hl7_subfield: null
+    fhir_target: <none>
+    fhir_path: null
+    notes: HL7 ACK 控制字段。本字段**不**进 FHIR；与 OBR-3 双重定位消息。
+  - hl7_segment: MSH
+    hl7_field: MSH-18             # character set
+    hl7_subfield: null
+    fhir_target: <none>
+    fhir_path: null
+    notes: 字符集（GBK / GB18030 / UTF-8 / UNICODE）。iconv-lite 按本字段解码。
+
+  # ── HL7 PID 段 → FHIR R4 Patient identifier / name / birthDate ──
+  - hl7_segment: PID
+    hl7_field: PID-3              # patient identifier list (ID^check^scheme^authority^facility)
+    hl7_subfield: '[0]'           # 第一段是真正的本地 ID
+    fhir_target: Patient
+    fhir_path: identifier[system=urn:oid:2.16.156.0.11340.0.1.5].value
+    notes: '^[0]' 取 ID^check^scheme^... 拆解后的 ID 部分。MPI 匹配失败时用 localId 作为 identifier.value（无 canonical ref）。
+  - hl7_segment: PID
+    hl7_field: PID-5              # patient name (family^given^middle^suffix^prefix)
+    hl7_subfield: '[0]'           # family name (姓)
+    fhir_target: Patient
+    fhir_path: name[0].family
+    notes: 中文 PID-5 通常是「张^三」格式，[0]=family, [1]=given。
+  - hl7_segment: PID
+    hl7_field: PID-5
+    hl7_subfield: '[1]'           # given name (名)
+    fhir_target: Patient
+    fhir_path: name[0].given[0]
+    notes: 英文姓名「Smith^John^Q^Dr」则 [0]=Smith, [1]=John。
+  - hl7_segment: PID
+    hl7_field: PID-7              # DOB (YYYYMMDD)
+    hl7_subfield: null
+    fhir_target: Patient
+    fhir_path: birthDate
+    notes: YYYYMMDD → ISO 8601 YYYY-MM-DD。三要素 MPI 中精确匹配项。
+  - hl7_segment: PID
+    hl7_field: PID-8              # sex
+    hl7_subfield: null
+    fhir_target: Patient
+    fhir_path: gender (M=male / F=female / O=other / U=unknown)
+    notes: 'FHIR gender: M→male, F→female, O→other, U→unknown。HL7 HL7 v2.5 用 O 而不是 A。'
+
+  # ── HL7 OBR 段 → FHIR R4 DiagnosticReport identifier (幂等键) ──
+  - hl7_segment: OBR
+    hl7_field: OBR-3              # filler order number（**FHIR DiagnosticReport.identifier 幂等键**）
+    hl7_subfield: null
+    fhir_target: DiagnosticReport
+    fhir_path: identifier[system=urn:oid:2.16.156.0.11340.0.1.6].value
+    notes: OBR-3 = accession 检验申请号。本系统 **accession 作为 FHIR write 的幂等键**。
+           FhirWriteClient 用此键确保重复提交不会创建多条 DiagnosticReport（409 → 视作幂等成功）。
+  - hl7_segment: OBR
+    hl7_field: OBR-4              # universal service id (code^display^system)
+    hl7_subfield: null
+    fhir_target: DiagnosticReport
+    fhir_path: code
+    notes: 检验套餐代码（如 'CBC^全血细胞计数^L'）。可入也可不入 FHIR，本系统暂取 OBR-7 → effectiveDateTime。
+  - hl7_segment: OBR
+    hl7_field: OBR-7              # observation date/time
+    hl7_subfield: null
+    fhir_target: DiagnosticReport
+    fhir_path: effectiveDateTime
+    notes: 采样时间（不是出报告时间）。YYYYMMDDHHMMSS → ISO 8601。
+  - hl7_segment: OBR
+    hl7_field: OBR-22             # results rpt/status chng date/time
+    hl7_subfield: null
+    fhir_target: <ignored>
+    fhir_path: null
+    notes: 本系统不存储此字段；忽略即可。
+  - hl7_segment: OBR
+    hl7_field: OBR-25             # result status (F=final / P=preliminary / C=corrected / X=cancelled)
+    hl7_subfield: null
+    fhir_target: DiagnosticReport
+    fhir_path: status (final / preliminary / amended / entered-in-error)
+    notes: 'FHIR: F→final, P→preliminary, C→amended, X→entered-in-error。'
+
+  # ── HL7 OBX 段 → FHIR R4 Observation（每条 OBX 一条 Observation）──
+  - hl7_segment: OBX
+    hl7_field: OBX-2              # value type (NM / ST / CE / CWE …)
+    hl7_subfield: null
+    fhir_target: Observation
+    fhir_path: value[x] selector
+    notes: 'NM → valueQuantity (含 units)；ST → valueString；CE/CWE → valueCodeableConcept。'
+           **ST 类型触发 LLM OBX 归一**（obx-normalizer），其他类型走确定性 path。
+  - hl7_segment: OBX
+    hl7_field: OBX-3              # observation identifier (code^display^system)
+    hl7_subfield: '[0]'           # LOINC code
+    fhir_target: Observation
+    fhir_path: code.coding[system=http://loinc.org].code
+    notes: LOINC code（如 6690-2 白细胞计数）。本字段是 LLM 归一的核心目标。
+  - hl7_segment: OBX
+    hl7_field: OBX-5              # observation value
+    hl7_subfield: null
+    fhir_target: Observation
+    fhir_path: valueQuantity.value (NM) / valueString (ST)
+    notes: 'NM 走 valueQuantity.value, ST 走 valueString。'
+           ModelGateway 不可达时降级：valueString = 原文，code.coding 留空，code.text = OBX 原文。
+  - hl7_segment: OBX
+    hl7_field: OBX-6              # units
+    hl7_subfield: null
+    fhir_target: Observation
+    fhir_path: valueQuantity.unit + valueQuantity.system = http://unitsofmeasure.org
+    notes: '如 10^9/L → UCUM 编码 /L（解码 ^ 为 /）。同时填充 valueQuantity.code。'
+  - hl7_segment: OBX
+    hl7_field: OBX-7              # reference range (low^high)
+    hl7_subfield: '[0]'           # low
+    fhir_target: Observation
+    fhir_path: referenceRange[0].low.value
+    notes: '[0]=low, [1]=high。FHIR referenceRange 是结构化的，避免单纯文本。'
+  - hl7_segment: OBX
+    hl7_field: OBX-7
+    hl7_subfield: '[1]'           # high
+    fhir_target: Observation
+    fhir_path: referenceRange[0].high.value
+    notes: 同上。
+  - hl7_segment: OBX
+    hl7_field: OBX-8              # abnormal flags (H/L/N/HH/LL/A/AA)
+    hl7_subfield: null
+    fhir_target: Observation
+    fhir_path: interpretation
+    notes: 'H→High, L→Low, N→Normal, A→Abnormal, HH→Critical High, LL→Critical Low。'
+  - hl7_segment: OBX
+    hl7_field: OBX-11             # observation result status (F / P / C / X)
+    hl7_subfield: null
+    fhir_target: Observation
+    fhir_path: status (registered / preliminary / final / amended)
+    notes: 'FHIR status: F→final, P→preliminary, C→amended, X→entered-in-error。'
+
+# ── 失败 / 降级路径 ──────────────────────────────────────────
+fallback_paths:
+  # 1. ModelGateway 不可达（超时/4xx/5xx/JSON 校验失败）
+  - trigger: llm_unreachable
+    action: Observation.code.coding = [], Observation.code.text = OBX-5 原文, DLQ 写 reason=llm_unreachable
+    notes: 主路径**不**阻塞；FHIR 仍 201；accession 幂等键照常写入。运维排障 grep DLQ。
+  # 2. MPI 返回 ambiguous（≥2 候选匹配阈值）
+  - trigger: mpi_ambiguous
+    action: FHIR write **不发起**；candidates 列表写 DLQ reason=mpi_ambiguous；HL7 AA ACK（消息成功接收，但需要人工绑定）
+    notes: 不自动合并，避免 LLM 误绑。同姓名+同 DOB 是常见歧义场景。
+  # 3. FhirWriteClient 5xx 退避 3 次后
+  - trigger: fhir_5xx_persistent
+    action: DLQ raw HL7 + payload_json + attempts = 3；HL7 AE ACK
+    notes: POST /dlq/{accession}/replay 一键重放，accession 幂等键保护。
+  # 4. accession 缺失
+  - trigger: obr_missing_accession
+    action: Hl7ParseError reason=data_error → DLQ reason=missing_accession；HL7 AE ACK
+    notes: 没有 accession 没法做 FHIR 幂等回放；恢复靠人工修复 LIS 上游模板。
+  # 5. MSH-10 缺失
+  - trigger: msh_missing_control_id
+    action: Hl7ParseError reason=structure_error → DLQ reason=missing_msh10；HL7 AE ACK
+    notes: 没有 control id 没法做 ACK 关联；运维重放时需手工补一个临时 control id。
+
+# ── 状态机入口（pipeline 主路径）───────────────────────────
+pipeline_stages:
+  - received:    HL7 MLLP TCP 接收到完整帧（VT+payload+FS+CR）；init counters
+  - parsed:      parseHl7Message() 解析 HL7Message；GBK/UTF-8 归一已在 connection 层完成
+  - mpi_resolved: 三要素 Patient MPI（Jaro-Winkler + DOB + 证件号哈希）→ resolved / new / ambiguous / needs_review
+  - normalized:  OBX 自由文本 ST 类型调 ModelGateway 归一 LOINC；失败走 fallback
+  - written:     FHIR R4 Patient + DiagnosticReport + Observation 三类资源 POST → 区域 CDR（409 视作幂等成功）
+  - dlq:         任一阶段失败写 SQLite DLQ + HL7 AE ACK（含 MSA-3 错误码）
+  - acked:       HL7 AA / AE ACK 已回写到 LIS
